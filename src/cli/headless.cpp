@@ -51,6 +51,12 @@ extern void (*smc777_cli_io_hook)(bool,uint16_t,uint8_t);
 #elif defined(_BMJR)
 #define CLI_BMJR
 extern void (*bmjr_cli_io_hook)(bool,uint16_t,uint8_t);
+#elif defined(_PASOPIA7)
+#define CLI_PASOPIA7
+extern void (*pasopia7_cli_io_hook)(bool,uint16_t,uint8_t);
+#elif defined(_PASOPIA)
+#define CLI_PASOPIA
+extern void (*io_cli_hook)(bool,uint16_t,uint8_t);
 #elif defined(_FM8) || defined(_FM7) || defined(_FMNEW7)
 #define CLI_FM_FDC_OPTION	// the floppy unit is an option: connected when a disk is given
 #include "../vm/fm7/fm7_common.h"
@@ -309,7 +315,7 @@ void trace_io(bool write,uint16_t address,uint8_t data,int wait) {
     fprintf(io_trace,"%d,%u,%c,%04x,%02x,%d\n",current_frame,cpu->get_current_clock(),write?'W':'R',address,data,wait);
 }
 const char *IO_HEADER="frame,clock,kind,address,data,wait\n";
-#elif defined(CLI_SMC777) || defined(CLI_BMJR)
+#elif defined(CLI_SMC777) || defined(CLI_BMJR) || defined(CLI_PASOPIA7) || defined(CLI_PASOPIA)
 void trace_io(bool write,uint16_t address,uint8_t data) {
     if(!io_trace || !tracing()) return;
     DEVICE *cpu=machine->get_vm()->get_cpu(0);
@@ -328,6 +334,10 @@ void hook(bool on) {
     smc777_cli_io_hook=on ? trace_io : nullptr;
 #elif defined(CLI_BMJR)
     bmjr_cli_io_hook=on ? trace_io : nullptr;
+#elif defined(CLI_PASOPIA7)
+    pasopia7_cli_io_hook=on ? trace_io : nullptr;
+#elif defined(CLI_PASOPIA)
+    io_cli_hook=on ? trace_io : nullptr;
 #endif
     if(!on) { cli_sound_hook=nullptr;fileio_read_miss_hook=nullptr; }
 }
@@ -470,6 +480,11 @@ int type_text(Options &o,int frame,const std::string &s) {
                 std::string token=s.substr(i+1,end-i-1);i=end;
                 auto it=named.find(token);
                 if(it!=named.end()) code=it->second;
+                else if(token=="CTRL") {
+                    shift=0x11;
+                    if(++i>=s.size()) throw std::runtime_error("{CTRL} needs a key");
+                    code=toupper((unsigned char)s[i]);
+                }
                 else if(token=="SHIFT"
 #if defined(CLI_BMJR)
                         || token=="KANAKIGO"
@@ -916,7 +931,7 @@ void help() {
         "  --paste-line-gap FRAMES       extra frames between lines (default 0)\n"
         "  --stop-after-paste FRAMES     stop FRAMES after the last pasted line (still bounded by --stop-at-frame)\n"
         "  --type FRAME:TEXT             scheduled keys: letters, digits, space, \\n, {RETURN} {SPACE} {ESC} {BS} {DEL}\n"
-        "                                {TAB} {HOME} {INS} {UP} {DOWN} {LEFT} {RIGHT} {BREAK} {F1}..{F12} {SHIFT}x {Vxx} {WAITn}\n"
+        "                                {TAB} {HOME} {INS} {UP} {DOWN} {LEFT} {RIGHT} {BREAK} {F1}..{F12} {SHIFT}x {CTRL}x {Vxx} {WAITn}\n"
         "  --type-rate PRESS:RELEASE     frames a key is held / released (default 4:4)\n"
         "  --key-down FRAME:VK --key-up FRAME:VK   explicit Windows virtual keys (decimal or 0x hex)\n"
         "  --joy FRAME:PORT:BITS         joystick 0-3 from FRAME: 1 up 2 down 4 left 8 right 16.. buttons\n"
@@ -1133,7 +1148,7 @@ int retropc_headless(int argc,const char **argv) {
 #ifndef USE_JOYSTICK
         if(!o.joys.empty()) throw std::runtime_error("this machine has no joystick");
 #endif
-#if !defined(CLI_X1) && !defined(CLI_SMC777) && !defined(CLI_BMJR)
+#if !defined(CLI_X1) && !defined(CLI_SMC777) && !defined(CLI_BMJR) && !defined(CLI_PASOPIA7) && !defined(CLI_PASOPIA)
         if(!o.io.empty()) throw std::runtime_error("--trace-io is not available on this machine");
 #endif
         if(!o.record.empty() && !o.tape.empty()) throw std::runtime_error("one tape drive: --tape and --record-tape are exclusive");
@@ -1229,7 +1244,7 @@ int retropc_headless(int argc,const char **argv) {
         rom_dir_prefix=o.rom_dir+"/";
         if(!o.cpu.empty()) cpu_trace=output(destination(o,o.cpu));	// the header follows the main cpu's first instruction
         if(!o.all_cpus.empty()) { all_trace=output(destination(o,o.all_cpus));fputs(GENERIC_TRACE_HEADER,all_trace); }
-#if defined(CLI_X1) || defined(CLI_SMC777) || defined(CLI_BMJR)
+#if defined(CLI_X1) || defined(CLI_SMC777) || defined(CLI_BMJR) || defined(CLI_PASOPIA7) || defined(CLI_PASOPIA)
         if(!o.io.empty()) { io_trace=output(destination(o,o.io));fputs(IO_HEADER,io_trace); }
 #endif
         if(!o.wav.empty()) { wav=output(destination(o,o.wav));wav_header(wav);cli_sound_hook=sound; }

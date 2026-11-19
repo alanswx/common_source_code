@@ -68,14 +68,20 @@ uint32_t IO::read_io32(uint32_t addr)
 	return read_port32(addr, false, &wait);
 }
 
+// headless mode (cli/headless.cpp --trace-io on machines whose CPU talks to this IO directly, e.g. the Pasopia)
+void (*io_cli_hook)(bool, uint16_t, uint8_t) = nullptr;
+
 void IO::write_io8w(uint32_t addr, uint32_t data, int* wait)
 {
+	if(io_cli_hook) io_cli_hook(true, uint16_t(addr), uint8_t(data));
 	write_port8(addr, data, false, wait);
 }
 
 uint32_t IO::read_io8w(uint32_t addr, int* wait)
 {
-	return read_port8(addr, false, wait);
+	uint32_t val = read_port8(addr, false, wait);
+	if(io_cli_hook) io_cli_hook(false, uint16_t(addr), uint8_t(val));
+	return val;
 }
 
 void IO::write_io16w(uint32_t addr, uint32_t data, int* wait)

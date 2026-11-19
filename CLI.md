@@ -49,7 +49,7 @@ original CLIs.
 | `--paste-text FRAME:TEXT` | The same for inline text; `\n` separates lines |
 | `--paste-line-gap FRAMES` | Extra frames between pasted lines (default 0) |
 | `--stop-after-paste FRAMES` | End the run this many frames after the last pasted line |
-| `--type FRAME:TEXT` | Scheduled virtual keys: letters, digits, space, `\n`, `{RETURN}` `{SPACE}` `{ESC}` `{BS}` `{DEL}` `{TAB}` `{HOME}` `{INS}` arrows `{BREAK}` `{F1}`..`{F12}` `{SHIFT}x` `{Vxx}` `{WAITn}` |
+| `--type FRAME:TEXT` | Scheduled virtual keys: letters, digits, space, `\n`, `{RETURN}` `{SPACE}` `{ESC}` `{BS}` `{DEL}` `{TAB}` `{HOME}` `{INS}` arrows `{BREAK}` `{F1}`..`{F12}` `{SHIFT}x` `{CTRL}x` `{Vxx}` `{WAITn}` |
 | `--type-rate PRESS:RELEASE` | Frames a typed key is held / released (default 4:4) |
 | `--key-down FRAME:VK`, `--key-up FRAME:VK` | Explicit Windows virtual keys |
 | `--joy FRAME:PORT:BITS` | Joystick state from FRAME |
@@ -57,7 +57,7 @@ original CLIs.
 | `--screenshot FRAME`, `--dump-every N`, `--final-screenshot` | `OUT/frame_NNNNNN.png` |
 | `--trace-cpu FILE` | Every instruction, on every machine; the format follows the main CPU (see [CPU traces](#cpu-traces)) |
 | `--trace-all-cpus FILE` | Every instruction of every CPU, disassembled: `frame,clock,cpu,pc,instruction,registers` |
-| `--trace-io FILE` | Every I/O access (X1, SMC-777, Basic Master Jr.) |
+| `--trace-io FILE` | Every I/O access (X1, SMC-777, Basic Master Jr., Pasopia 7) |
 | `--trace-from F`, `--trace-to F`, `--watch-pc ADDR,...` | Trace window; instruction counts at the main CPU's addresses (the low 16 bits of the linear address on x86) |
 | `--poke ADDR=BYTES@FRAME`, `--dump-mem ADDR:LEN@FRAME`, `--dump-memory FILE` | 64 KiB through the CPU's debugger view (hex) |
 | `--wav FILE` | The mixed sound output |

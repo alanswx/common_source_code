@@ -9,6 +9,8 @@
 
 #include "iobus.h"
 
+void (*pasopia7_cli_io_hook)(bool, uint16_t, uint8_t) = nullptr;	// headless mode (cli/headless.cpp --trace-io)
+
 void IOBUS::reset()
 {
 	mio = false;
@@ -16,6 +18,7 @@ void IOBUS::reset()
 
 void IOBUS::write_io8(uint32_t addr, uint32_t data)
 {
+	if(pasopia7_cli_io_hook) pasopia7_cli_io_hook(true, uint16_t(addr), uint8_t(data));
 	if(mio) {
 		mio = false;
 		ram[addr & 0xffff] = data;
@@ -26,12 +29,15 @@ void IOBUS::write_io8(uint32_t addr, uint32_t data)
 
 uint32_t IOBUS::read_io8(uint32_t addr)
 {
+	uint32_t val;
 	if(mio) {
 		mio = false;
-		return ram[addr & 0xffff];
+		val = ram[addr & 0xffff];
 	} else {
-		return d_io->read_io8(addr);
+		val = d_io->read_io8(addr);
 	}
+	if(pasopia7_cli_io_hook) pasopia7_cli_io_hook(false, uint16_t(addr), uint8_t(val));
+	return val;
 }
 
 void IOBUS::write_signal(int id, uint32_t data, uint32_t mask)
